@@ -1,0 +1,1138 @@
+<!doctype html>
+<html lang="da">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Kvartalsretro – opsamling</title>
+    <script src="icons.js"></script>
+    <style>
+      :root {
+        --font: "Inter", "Segoe UI", system-ui, sans-serif;
+      }
+      [data-theme="kobolt"] {
+        --brand: #1747d6;
+        --deep: #0b1f5c;
+        --accent: #6e9bff;
+        --paper: #f4f2ee;
+        --ink: #13213d;
+        --muted: #5b6478;
+        --soft: #e4eafa;
+        --on-brand: #fff;
+        --good: #2f8f5b;
+        --warn: #d9822b;
+      }
+      [data-theme="aubergine"] {
+        --brand: #3d1347;
+        --deep: #24092b;
+        --accent: #b6d13a;
+        --paper: #ffffff;
+        --ink: #24092b;
+        --muted: #6b5a70;
+        --soft: #f2edf4;
+        --on-brand: #fff;
+        --good: #6e9a12;
+        --warn: #c8642a;
+      }
+      [data-theme="petrol"] {
+        --brand: #0e5563;
+        --deep: #083640;
+        --accent: #f2b705;
+        --paper: #f7f5f0;
+        --ink: #0b2e36;
+        --muted: #56696d;
+        --soft: #e2eeee;
+        --on-brand: #fff;
+        --good: #2e8b57;
+        --warn: #d4791e;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      body {
+        font-family: var(--font);
+        background: #2b2b2b;
+        color: var(--ink);
+      }
+      .bar {
+        position: sticky;
+        top: 0;
+        z-index: 5;
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        padding: 10px 16px;
+        background: #1d1d1d;
+        color: #ddd;
+        font-size: 13px;
+      }
+      .bar button {
+        font: inherit;
+        padding: 6px 12px;
+        border-radius: 6px;
+        border: 1px solid #555;
+        background: #2b2b2b;
+        color: #eee;
+        cursor: pointer;
+      }
+      .bar button[aria-pressed="true"] {
+        background: #eee;
+        color: #111;
+      }
+      .deck {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 24px;
+        padding: 24px 0 48px;
+      }
+      .slide {
+        width: 1280px;
+        height: 720px;
+        position: relative;
+        overflow: hidden;
+        background: var(--paper);
+        flex: none;
+        box-shadow: 0 4px 24px rgba(0, 0, 0, 0.35);
+      }
+      .pad {
+        position: absolute;
+        inset: 0;
+        padding: 64px 80px 56px;
+        display: flex;
+        flex-direction: column;
+      }
+      .kicker {
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--brand);
+      }
+      h1 {
+        font-size: 64px;
+        line-height: 1.05;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+      }
+      h2 {
+        font-size: 36px;
+        line-height: 1.15;
+        font-weight: 750;
+        letter-spacing: -0.01em;
+        max-width: 1020px;
+      }
+      .lead {
+        font-size: 20px;
+        line-height: 1.45;
+        color: var(--muted);
+        max-width: 860px;
+      }
+      .foot {
+        position: absolute;
+        left: 80px;
+        right: 80px;
+        bottom: 26px;
+        display: flex;
+        justify-content: space-between;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .on-brand {
+        background: var(--brand);
+        color: var(--on-brand);
+      }
+      .on-brand .foot,
+      .on-deep .foot {
+        color: rgba(255, 255, 255, 0.65);
+      }
+      .on-deep {
+        background: var(--deep);
+        color: #fff;
+      }
+      .ico {
+        width: 1em;
+        height: 1em;
+        display: inline-block;
+        vertical-align: -0.12em;
+      }
+      .ico svg {
+        width: 100%;
+        height: 100%;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .motif {
+        position: absolute;
+        pointer-events: none;
+      }
+      .m-kobolt,
+      .m-aubergine,
+      .m-petrol {
+        display: none;
+      }
+      [data-theme="kobolt"] .m-kobolt,
+      [data-theme="aubergine"] .m-aubergine,
+      [data-theme="petrol"] .m-petrol {
+        display: block;
+      }
+      .card {
+        background: #fff;
+        border-radius: 14px;
+        padding: 26px 26px 24px;
+        box-shadow:
+          0 1px 0 rgba(0, 0, 0, 0.04),
+          0 8px 24px rgba(19, 33, 61, 0.06);
+      }
+      [data-theme="aubergine"] .card {
+        background: var(--soft);
+        box-shadow: none;
+      }
+      .num {
+        font-size: 15px;
+        font-weight: 800;
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        background: var(--brand);
+        color: #fff;
+      }
+      .postit {
+        width: 150px;
+        height: 130px;
+        padding: 14px;
+        font-size: 15px;
+        line-height: 1.25;
+        font-family: "Segoe Print", "Bradley Hand", var(--font);
+        color: #2a2a2a;
+        box-shadow: 0 6px 14px rgba(0, 0, 0, 0.12);
+      }
+      .so-what {
+        margin-top: auto;
+        display: flex;
+        gap: 16px;
+        align-items: center;
+        background: var(--deep);
+        color: #fff;
+        border-radius: 12px;
+        padding: 18px 24px;
+        font-size: 19px;
+      }
+      .so-what b {
+        color: var(--accent);
+        letter-spacing: 0.08em;
+        font-size: 13px;
+        text-transform: uppercase;
+        white-space: nowrap;
+      }
+      .fill {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding-bottom: 24px;
+      }
+      .big li {
+        font-size: 23px !important;
+      }
+      .pill {
+        display: inline-block;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        padding: 4px 10px;
+        border-radius: 999px;
+      }
+      @media print {
+        @page {
+          size: 13.333in 7.5in;
+          margin: 0;
+        }
+        body {
+          background: #fff;
+        }
+        .bar {
+          display: none;
+        }
+        .deck {
+          padding: 0;
+          gap: 0;
+        }
+        .slide {
+          box-shadow: none;
+          zoom: 1 !important;
+          break-after: page;
+          width: 13.333in;
+          height: 7.5in;
+        }
+      }
+    </style>
+  </head>
+  <body data-theme="kobolt">
+    <div class="bar">
+      Tema:
+      <button data-t="kobolt" aria-pressed="true">Kobolt</button>
+      <button data-t="aubergine" aria-pressed="false">Aubergine &amp; lime</button>
+      <button data-t="petrol" aria-pressed="false">Petrol &amp; sol</button>
+      <span style="margin-left: auto; color: #999"
+        >Eksempel med indhold fra kvartalsretroen · ikke lavet af Mistral</span
+      >
+    </div>
+    <main class="deck">
+      <!-- 1 Cover -->
+      <section class="slide on-brand">
+        <svg
+          class="motif m-kobolt"
+          style="right: 0; top: 0"
+          width="560"
+          height="720"
+          viewBox="0 0 560 720"
+        >
+          <polygon points="560,0 560,420 140,0" fill="var(--deep)" />
+          <circle cx="430" cy="560" r="210" fill="var(--deep)" />
+        </svg>
+        <svg
+          class="motif m-aubergine"
+          style="right: -120px; top: -80px"
+          width="760"
+          height="880"
+          viewBox="0 0 760 880"
+        >
+          <g fill="none" stroke="var(--accent)" stroke-width="2" opacity=".55">
+            <path d="M60 820 C 260 520, 420 760, 700 120" />
+            <path d="M120 860 C 320 560, 480 800, 740 160" />
+            <path d="M180 880 C 380 600, 540 840, 760 200" />
+          </g>
+          <circle cx="560" cy="300" r="120" fill="var(--accent)" opacity=".9" />
+        </svg>
+        <svg
+          class="motif m-petrol"
+          style="right: -60px; top: 80px"
+          width="620"
+          height="620"
+          viewBox="0 0 620 620"
+        >
+          <g fill="none" stroke="var(--accent)" stroke-width="3">
+            <circle cx="310" cy="310" r="290" opacity=".35" />
+            <circle cx="310" cy="310" r="220" opacity=".6" />
+            <circle cx="310" cy="310" r="150" />
+          </g>
+          <circle cx="310" cy="310" r="70" fill="var(--accent)" />
+        </svg>
+        <div class="pad" style="justify-content: flex-end; padding-bottom: 110px">
+          <p class="kicker" style="color: var(--accent); margin-bottom: 18px">
+            Workshop-opsamling · Kvartalsretro
+          </p>
+          <h1 style="max-width: 720px">Fra afsluttet kvartal til bedre kvartal</h1>
+          <p class="lead" style="color: rgba(255, 255, 255, 0.78); margin-top: 20px">
+            Det vi lærte, det vi besluttede, og det vi gør nu
+          </p>
+        </div>
+        <div class="foot"><span>Marts 2025</span><span>Lenskjold Consulting</span></div>
+      </section>
+
+      <!-- 2 Executive summary -->
+      <section class="slide">
+        <div class="pad">
+          <p class="kicker">Sammenfatning</p>
+          <h2 style="margin-top: 12px">
+            Samarbejdet virker – men uklare roller, manglende governance og løse møder bremser næste
+            kvartal
+          </h2>
+          <div
+            style="
+              display: grid;
+              grid-template-columns: repeat(3, 1fr);
+              gap: 24px;
+              margin-top: 44px;
+            "
+          >
+            <div class="card" style="min-height: 290px; padding: 32px">
+              <div style="display: flex; justify-content: space-between; align-items: center">
+                <span class="ico" style="font-size: 48px; color: var(--brand)" data-i="users"></span
+                ><span style="font-size: 44px; font-weight: 800; color: var(--soft)">01</span>
+              </div>
+              <h3 style="font-size: 25px; margin: 22px 0 10px">Roller og mandat</h3>
+              <p style="font-size: 18px; line-height: 1.5; color: var(--muted)">
+                Hvem beslutter hvad mellem PO og PM er uklart – og frustrationen ligger ikke kun i
+                PO/PM-laget.
+              </p>
+            </div>
+            <div class="card" style="min-height: 290px; padding: 32px">
+              <div style="display: flex; justify-content: space-between; align-items: center">
+                <span
+                  class="ico"
+                  style="font-size: 48px; color: var(--brand)"
+                  data-i="shield-check"
+                ></span
+                ><span style="font-size: 44px; font-weight: 800; color: var(--soft)">02</span>
+              </div>
+              <h3 style="font-size: 25px; margin: 22px 0 10px">Governance</h3>
+              <p style="font-size: 18px; line-height: 1.5; color: var(--muted)">
+                Det digitale område mangler én samlet governance og én udviklingsorganisation.
+              </p>
+            </div>
+            <div class="card" style="min-height: 290px; padding: 32px">
+              <div style="display: flex; justify-content: space-between; align-items: center">
+                <span
+                  class="ico"
+                  style="font-size: 48px; color: var(--brand)"
+                  data-i="calendar-check"
+                ></span
+                ><span style="font-size: 44px; font-weight: 800; color: var(--soft)">03</span>
+              </div>
+              <h3 style="font-size: 25px; margin: 22px 0 10px">Mødestruktur</h3>
+              <p style="font-size: 18px; line-height: 1.5; color: var(--muted)">
+                Mere struktur på det, vi faktisk mødes om. Demoen fungerer – den skal være modellen.
+              </p>
+            </div>
+          </div>
+          <div class="so-what">
+            <b>Så hvad?</b
+            ><span
+              >Tre beslutninger før næste kvartalsplanlægning: rollerne, én governance og en fast
+              mødekadence.</span
+            >
+          </div>
+        </div>
+        <div class="foot"><span>Kvartalsretro · Marts 2025</span><span>2</span></div>
+      </section>
+
+      <!-- 3 Section breaker -->
+      <section class="slide on-deep">
+        <svg
+          class="motif m-kobolt"
+          style="right: 0; top: 0"
+          width="520"
+          height="720"
+          viewBox="0 0 520 720"
+        >
+          <polygon points="520,0 520,360 160,0" fill="var(--brand)" />
+          <circle cx="400" cy="600" r="200" fill="var(--brand)" />
+        </svg>
+        <svg
+          class="motif m-aubergine"
+          style="right: 0; top: 0"
+          width="640"
+          height="720"
+          viewBox="0 0 640 720"
+        >
+          <g fill="none" stroke="var(--accent)" stroke-width="2" opacity=".5">
+            <path d="M40 720 C 260 380, 400 640, 640 40" />
+            <path d="M120 720 C 340 380, 480 640, 640 140" />
+          </g>
+        </svg>
+        <svg
+          class="motif m-petrol"
+          style="right: 80px; top: 160px"
+          width="400"
+          height="400"
+          viewBox="0 0 400 400"
+        >
+          <circle
+            cx="200"
+            cy="200"
+            r="190"
+            fill="none"
+            stroke="var(--accent)"
+            stroke-width="3"
+            opacity=".5"
+          />
+          <circle cx="200" cy="200" r="60" fill="var(--accent)" />
+        </svg>
+        <div class="pad" style="justify-content: center">
+          <p style="font-size: 120px; font-weight: 800; line-height: 1; color: var(--accent)">01</p>
+          <h1 style="margin-top: 12px">Det fandt vi</h1>
+          <p class="lead" style="color: rgba(255, 255, 255, 0.7); margin-top: 16px">
+            93 sedler · 5 temaer · 4 tavler
+          </p>
+        </div>
+        <div class="foot"><span>Kvartalsretro · Marts 2025</span><span>3</span></div>
+      </section>
+
+      <!-- 4 Theme map -->
+      <section class="slide">
+        <div class="pad">
+          <p class="kicker">Temalandskab</p>
+          <h2 style="margin-top: 12px">
+            Fem temaer bærer workshoppen – roller og governance fylder mest
+          </h2>
+          <svg viewBox="0 0 1120 470" width="1120" height="440" style="margin-top: 4px">
+            <ellipse
+              cx="560"
+              cy="225"
+              rx="430"
+              ry="165"
+              fill="none"
+              stroke="var(--muted)"
+              stroke-dasharray="4 8"
+              opacity=".5"
+            />
+            <ellipse
+              cx="560"
+              cy="225"
+              rx="230"
+              ry="90"
+              fill="none"
+              stroke="var(--muted)"
+              stroke-dasharray="4 8"
+              opacity=".4"
+            />
+            <circle cx="560" cy="225" r="78" fill="var(--brand)" />
+            <text x="560" y="219" text-anchor="middle" fill="#fff" font-size="19" font-weight="700">
+              Bedre
+            </text>
+            <text x="560" y="243" text-anchor="middle" fill="#fff" font-size="19" font-weight="700">
+              kvartal
+            </text>
+            <g font-size="17" font-weight="700" fill="var(--ink)" text-anchor="middle">
+              <g transform="translate(560,60)">
+                <circle r="44" fill="#fff" stroke="var(--brand)" stroke-width="3" />
+                <text y="78">Roller &amp; mandat</text>
+                <text y="98" font-weight="400" font-size="14" fill="var(--muted)">24 sedler</text>
+              </g>
+              <g transform="translate(150,215)">
+                <circle r="40" fill="#fff" stroke="var(--brand)" stroke-width="3" />
+                <text y="70">Governance</text>
+                <text y="90" font-weight="400" font-size="14" fill="var(--muted)">21 sedler</text>
+              </g>
+              <g transform="translate(975,215)">
+                <circle r="36" fill="#fff" stroke="var(--brand)" stroke-width="2" />
+                <text y="66">Mødestruktur</text>
+                <text y="86" font-weight="400" font-size="14" fill="var(--muted)">18 sedler</text>
+              </g>
+              <g transform="translate(330,350)">
+                <circle r="32" fill="#fff" stroke="var(--brand)" stroke-width="2" />
+                <text y="58">Strategi</text>
+                <text y="78" font-weight="400" font-size="14" fill="var(--muted)">16 sedler</text>
+              </g>
+              <g transform="translate(790,350)">
+                <circle r="30" fill="var(--soft)" stroke="var(--good)" stroke-width="2" />
+                <text y="56">Det der virker</text>
+                <text y="76" font-weight="400" font-size="14" fill="var(--muted)">14 sedler</text>
+              </g>
+            </g>
+            <g color="var(--brand)">
+              <foreignObject x="536" y="36" width="48" height="48"
+                ><div class="ico" style="font-size: 44px" data-i="users"></div
+              ></foreignObject>
+              <foreignObject x="128" y="193" width="44" height="44"
+                ><div class="ico" style="font-size: 44px" data-i="layers"></div
+              ></foreignObject>
+              <foreignObject x="955" y="195" width="40" height="40"
+                ><div class="ico" style="font-size: 40px" data-i="calendar-check"></div
+              ></foreignObject>
+              <foreignObject x="312" y="332" width="36" height="36"
+                ><div class="ico" style="font-size: 36px" data-i="compass"></div
+              ></foreignObject>
+              <foreignObject x="773" y="333" width="34" height="34"
+                ><div
+                  class="ico"
+                  style="font-size: 34px; color: var(--good)"
+                  data-i="sparkles"
+                ></div
+              ></foreignObject>
+            </g>
+          </svg>
+        </div>
+        <div class="foot"><span>Kilde: 93 sedler fra 4 tavler</span><span>4</span></div>
+      </section>
+
+      <!-- 5 Theme deep dive -->
+      <section class="slide">
+        <div class="pad">
+          <div style="display: flex; align-items: center; gap: 14px">
+            <span class="pill" style="background: var(--soft); color: var(--brand)"
+              >Tema 1 · Roller &amp; mandat</span
+            >
+          </div>
+          <h2 style="margin-top: 14px">
+            Rollerne mellem PO og PM er uklare, og det skaber frustration på tværs af organisationen
+          </h2>
+          <div
+            style="
+              display: grid;
+              grid-template-columns: 1.1fr 1fr;
+              gap: 48px;
+              margin-top: 34px;
+              flex: 1;
+            "
+          >
+            <div style="display: flex; flex-direction: column; gap: 22px">
+              <div style="display: flex; gap: 16px">
+                <span class="num">1</span>
+                <div>
+                  <b style="font-size: 19px">Hvem beslutter hvad?</b>
+                  <p
+                    style="font-size: 16px; color: var(--muted); margin-top: 4px; line-height: 1.45"
+                  >
+                    PO og PM overlapper på prioritering og ansvar fra strategi til eksekvering.
+                  </p>
+                </div>
+              </div>
+              <div style="display: flex; gap: 16px">
+                <span class="num">2</span>
+                <div>
+                  <b style="font-size: 19px">Frustrationen er bred</b>
+                  <p
+                    style="font-size: 16px; color: var(--muted); margin-top: 4px; line-height: 1.45"
+                  >
+                    Den ligger ikke kun i PO/PM-laget – teams mærker den i hverdagen.
+                  </p>
+                </div>
+              </div>
+              <div style="display: flex; gap: 16px">
+                <span class="num">3</span>
+                <div>
+                  <b style="font-size: 19px">Mandat følger ikke ansvar</b>
+                  <p
+                    style="font-size: 16px; color: var(--muted); margin-top: 4px; line-height: 1.45"
+                  >
+                    Product Management skal redefineres, så mandatet passer til opgaven.
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div style="position: relative">
+              <p class="kicker" style="color: var(--muted); font-size: 12px; margin-bottom: 12px">
+                Fra væggen
+              </p>
+              <div
+                class="postit"
+                style="
+                  position: absolute;
+                  left: 0;
+                  top: 30px;
+                  background: #ffe98a;
+                  transform: rotate(-3deg);
+                "
+              >
+                Hvad er roller og mandat?
+              </div>
+              <div
+                class="postit"
+                style="
+                  position: absolute;
+                  left: 176px;
+                  top: 44px;
+                  background: #ffb98a;
+                  transform: rotate(2deg);
+                "
+              >
+                Frustration ikke blot hos PO/PM-laget
+              </div>
+              <div
+                class="postit"
+                style="
+                  position: absolute;
+                  left: 84px;
+                  top: 196px;
+                  background: #f5b8d4;
+                  transform: rotate(-1deg);
+                "
+              >
+                PO &amp; PM – hvem gør hvad?
+              </div>
+              <div
+                class="postit"
+                style="
+                  position: absolute;
+                  left: 262px;
+                  top: 210px;
+                  background: #b9e3f5;
+                  transform: rotate(3deg);
+                "
+              >
+                PO/PM samarbejde – redefinere
+              </div>
+            </div>
+          </div>
+          <div class="so-what">
+            <b>Så hvad?</b
+            ><span>Ét fælles rollekort for PO og PM, godkendt af ledelsen før næste kvartal.</span>
+          </div>
+        </div>
+        <div class="foot"><span>Kilde: 24 sedler · tavle 2 og 3</span><span>5</span></div>
+      </section>
+
+      <!-- 6 Quote -->
+      <section class="slide on-brand">
+        <svg
+          class="motif m-kobolt"
+          style="left: -140px; bottom: -140px"
+          width="460"
+          height="460"
+          viewBox="0 0 460 460"
+        >
+          <circle cx="230" cy="230" r="230" fill="var(--deep)" />
+        </svg>
+        <svg
+          class="motif m-aubergine"
+          style="left: 0; bottom: 0"
+          width="560"
+          height="400"
+          viewBox="0 0 560 400"
+        >
+          <path
+            d="M0 400 C 160 160, 300 360, 560 60"
+            fill="none"
+            stroke="var(--accent)"
+            stroke-width="2"
+            opacity=".6"
+          />
+        </svg>
+        <svg
+          class="motif m-petrol"
+          style="left: -200px; bottom: -200px"
+          width="360"
+          height="360"
+          viewBox="0 0 360 360"
+        >
+          <circle
+            cx="180"
+            cy="180"
+            r="170"
+            fill="none"
+            stroke="var(--accent)"
+            stroke-width="3"
+            opacity=".6"
+          />
+        </svg>
+        <div class="pad" style="justify-content: center; padding-left: 200px; padding-right: 160px">
+          <span class="ico" style="font-size: 72px; color: var(--accent)" data-i="quote"></span>
+          <p
+            style="
+              font-size: 54px;
+              line-height: 1.15;
+              font-weight: 750;
+              letter-spacing: -0.01em;
+              margin-top: 18px;
+            "
+          >
+            Mere struktur på det, vi faktisk mødes om.
+          </p>
+          <p style="font-size: 18px; margin-top: 28px; color: rgba(255, 255, 255, 0.75)">
+            Seddel fra tavle 3 · Tema: Mødestruktur
+          </p>
+        </div>
+        <div class="foot"><span>Kvartalsretro · Marts 2025</span><span>6</span></div>
+      </section>
+
+      <!-- 7 Works vs improve -->
+      <section class="slide">
+        <div class="pad">
+          <p class="kicker">Status</p>
+          <h2 style="margin-top: 12px">
+            Demoen og fællesskabet virker – strukturen omkring dem gør ikke
+          </h2>
+          <div class="fill">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 32px">
+              <div
+                class="card big"
+                style="border-top: 6px solid var(--good); min-height: 330px; padding: 34px"
+              >
+                <p class="kicker" style="color: var(--good)">
+                  <span class="ico" data-i="sparkles"></span> Det der virker
+                </p>
+                <ul
+                  style="
+                    list-style: none;
+                    padding: 0;
+                    margin-top: 26px;
+                    display: flex;
+                    flex-direction: column;
+                    gap: 22px;
+                    font-size: 18px;
+                  "
+                >
+                  <li>
+                    <span class="ico" style="color: var(--good)" data-i="check"></span> Demoen
+                    fungerer godt
+                  </li>
+                  <li>
+                    <span class="ico" style="color: var(--good)" data-i="check"></span> Fællesmøder
+                    giver et fælles billede
+                  </li>
+                  <li>
+                    <span class="ico" style="color: var(--good)" data-i="check"></span>
+                    Kvartalsboardet giver overblik
+                  </li>
+                </ul>
+              </div>
+              <div
+                class="card big"
+                style="border-top: 6px solid var(--warn); min-height: 330px; padding: 34px"
+              >
+                <p class="kicker" style="color: var(--warn)">
+                  <span class="ico" data-i="target"></span> Det vi skal forbedre
+                </p>
+                <ul
+                  style="
+                    list-style: none;
+                    padding: 0;
+                    margin-top: 26px;
+                    display: flex;
+                    flex-direction: column;
+                    gap: 22px;
+                    font-size: 18px;
+                  "
+                >
+                  <li>
+                    <span class="ico" style="color: var(--warn)" data-i="arrow-right"></span> Roller
+                    og mandat for PO og PM
+                  </li>
+                  <li>
+                    <span class="ico" style="color: var(--warn)" data-i="arrow-right"></span> Én
+                    governance for det digitale område
+                  </li>
+                  <li>
+                    <span class="ico" style="color: var(--warn)" data-i="arrow-right"></span>
+                    Refinement på tværs af teams
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="foot">
+          <span>Kilde: tavle 1 og 2 · "Godt?" og "Forbedre/ændre?"</span><span>7</span>
+        </div>
+      </section>
+
+      <!-- 8 From - to -->
+      <section class="slide">
+        <div class="pad">
+          <p class="kicker">Retning</p>
+          <h2 style="margin-top: 12px">
+            Fra mange mødesteder og uklare roller til én kadence og ét rollekort
+          </h2>
+          <div class="fill">
+            <div
+              style="
+                display: grid;
+                grid-template-columns: 1fr 90px 1fr;
+                align-items: stretch;
+                gap: 0;
+              "
+            >
+              <div
+                class="card"
+                style="background: var(--soft); box-shadow: none; padding: 36px; min-height: 300px"
+              >
+                <p class="kicker" style="color: var(--muted)">I dag</p>
+                <div
+                  style="
+                    display: flex;
+                    flex-direction: column;
+                    gap: 26px;
+                    margin-top: 26px;
+                    font-size: 23px;
+                  "
+                >
+                  <span><span class="ico" data-i="users"></span>&nbsp; PO og PM overlapper</span>
+                  <span
+                    ><span class="ico" data-i="layers"></span>&nbsp; Governance spredt på
+                    områder</span
+                  >
+                  <span
+                    ><span class="ico" data-i="messages-square"></span>&nbsp; Møder uden klart
+                    formål</span
+                  >
+                </div>
+              </div>
+              <div style="display: grid; place-items: center; color: var(--brand)">
+                <span class="ico" style="font-size: 56px" data-i="arrow-right"></span>
+              </div>
+              <div
+                class="card on-deep"
+                style="background: var(--deep); color: #fff; padding: 36px; min-height: 300px"
+              >
+                <p class="kicker" style="color: var(--accent)">Næste kvartal</p>
+                <div
+                  style="
+                    display: flex;
+                    flex-direction: column;
+                    gap: 26px;
+                    margin-top: 26px;
+                    font-size: 23px;
+                  "
+                >
+                  <span
+                    ><span class="ico" style="color: var(--accent)" data-i="user-round-check"></span
+                    >&nbsp; Ét rollekort for PO og PM</span
+                  >
+                  <span
+                    ><span class="ico" style="color: var(--accent)" data-i="shield-check"></span
+                    >&nbsp; Én samlet digital governance</span
+                  >
+                  <span
+                    ><span class="ico" style="color: var(--accent)" data-i="repeat"></span>&nbsp;
+                    PO/PM-møde som daily scrum</span
+                  >
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="foot"><span>Kvartalsretro · Marts 2025</span><span>8</span></div>
+      </section>
+
+      <!-- 9 Roadmap -->
+      <section class="slide">
+        <div class="pad">
+          <p class="kicker">Handlingsplan</p>
+          <h2 style="margin-top: 12px">
+            Tre skridt i rækkefølge – det første kan starte i næste uge
+          </h2>
+          <div class="fill">
+            <div style="position: relative">
+              <div
+                style="
+                  position: absolute;
+                  left: 0;
+                  right: 0;
+                  top: 38px;
+                  height: 5px;
+                  background: var(--soft);
+                "
+              ></div>
+              <div
+                style="
+                  display: grid;
+                  grid-template-columns: repeat(3, 1fr);
+                  gap: 28px;
+                  position: relative;
+                "
+              >
+                <div>
+                  <div
+                    style="
+                      width: 80px;
+                      height: 80px;
+                      border-radius: 50%;
+                      background: var(--brand);
+                      color: #fff;
+                      display: grid;
+                      place-items: center;
+                      font-size: 34px;
+                    "
+                  >
+                    <span class="ico" data-i="repeat"></span>
+                  </div>
+                  <p class="kicker" style="margin-top: 18px">Nu · næste uge</p>
+                  <h3 style="font-size: 27px; margin-top: 8px; line-height: 1.2">
+                    PO/PM-møde som daily scrum
+                  </h3>
+                  <p
+                    style="
+                      font-size: 18px;
+                      color: var(--muted);
+                      margin-top: 10px;
+                      line-height: 1.45;
+                    "
+                  >
+                    Fast kadence, fast dagsorden. Ejer: PO-gruppen.
+                  </p>
+                </div>
+                <div>
+                  <div
+                    style="
+                      width: 80px;
+                      height: 80px;
+                      border-radius: 50%;
+                      background: var(--deep);
+                      color: #fff;
+                      display: grid;
+                      place-items: center;
+                      font-size: 34px;
+                    "
+                  >
+                    <span class="ico" data-i="user-round-check"></span>
+                  </div>
+                  <p class="kicker" style="margin-top: 18px; color: var(--deep)">
+                    Næste · inden kvartalsplanlægning
+                  </p>
+                  <h3 style="font-size: 27px; margin-top: 8px; line-height: 1.2">
+                    Rollekort for PO og PM
+                  </h3>
+                  <p
+                    style="
+                      font-size: 18px;
+                      color: var(--muted);
+                      margin-top: 10px;
+                      line-height: 1.45;
+                    "
+                  >
+                    Ansvar fra strategi til eksekvering. Godkendes af ledelsen.
+                  </p>
+                </div>
+                <div>
+                  <div
+                    style="
+                      width: 80px;
+                      height: 80px;
+                      border-radius: 50%;
+                      background: #fff;
+                      border: 3px solid var(--deep);
+                      color: var(--deep);
+                      display: grid;
+                      place-items: center;
+                      font-size: 34px;
+                    "
+                  >
+                    <span class="ico" data-i="shield-check"></span>
+                  </div>
+                  <p class="kicker" style="margin-top: 18px; color: var(--muted)">
+                    Senere · næste kvartal
+                  </p>
+                  <h3 style="font-size: 27px; margin-top: 8px; line-height: 1.2">
+                    Én digital governance
+                  </h3>
+                  <p
+                    style="
+                      font-size: 18px;
+                      color: var(--muted);
+                      margin-top: 10px;
+                      line-height: 1.45;
+                    "
+                  >
+                    Samlet udviklingsorganisation og refinement på tværs.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="foot">
+          <span>Aftalt på workshoppen · ejere som skrevet på tavlen</span><span>9</span>
+        </div>
+      </section>
+
+      <!-- 10 Open questions -->
+      <section class="slide">
+        <div class="pad">
+          <p class="kicker">Udestår</p>
+          <h2 style="margin-top: 12px">To spørgsmål skal afklares, før planen holder</h2>
+          <div class="fill">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 32px">
+              <div class="card" style="display: flex; gap: 24px; padding: 38px; min-height: 300px">
+                <span
+                  class="ico"
+                  style="font-size: 56px; color: var(--warn); flex: none"
+                  data-i="lightbulb"
+                ></span>
+                <div>
+                  <h3 style="font-size: 28px">Hvem ejer governance?</h3>
+                  <p
+                    style="font-size: 19px; color: var(--muted); margin-top: 12px; line-height: 1.5"
+                  >
+                    Uden én ejer bliver den samlede governance ved med at være et ønske.
+                  </p>
+                  <p style="margin-top: 14px">
+                    <span class="pill" style="background: #fff1e0; color: var(--warn)"
+                      >Afklares af ledelsen</span
+                    >
+                  </p>
+                </div>
+              </div>
+              <div class="card" style="display: flex; gap: 24px; padding: 38px; min-height: 300px">
+                <span
+                  class="ico"
+                  style="font-size: 56px; color: var(--warn); flex: none"
+                  data-i="gauge"
+                ></span>
+                <div>
+                  <h3 style="font-size: 28px">Tid til videreudvikling og drift</h3>
+                  <p
+                    style="font-size: 19px; color: var(--muted); margin-top: 12px; line-height: 1.5"
+                  >
+                    Hvor stor en del af kapaciteten går til drift, og hvor meget er tilbage til
+                    udvikling?
+                  </p>
+                  <p style="margin-top: 14px">
+                    <span class="pill" style="background: #fff1e0; color: var(--warn)"
+                      >Tages på kvartalsboardet</span
+                    >
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="foot"><span>Kvartalsretro · Marts 2025</span><span>10</span></div>
+      </section>
+
+      <!-- 11 Closing -->
+      <section class="slide on-deep">
+        <svg
+          class="motif m-kobolt"
+          style="right: 0; bottom: 0"
+          width="560"
+          height="560"
+          viewBox="0 0 560 560"
+        >
+          <polygon points="560,560 0,560 560,0" fill="var(--brand)" />
+        </svg>
+        <svg
+          class="motif m-aubergine"
+          style="right: 0; bottom: 0"
+          width="700"
+          height="500"
+          viewBox="0 0 700 500"
+        >
+          <path
+            d="M0 500 C 220 200, 420 440, 700 60"
+            fill="none"
+            stroke="var(--accent)"
+            stroke-width="2"
+          />
+          <circle cx="560" cy="200" r="70" fill="var(--accent)" />
+        </svg>
+        <svg
+          class="motif m-petrol"
+          style="right: 100px; bottom: 100px"
+          width="300"
+          height="300"
+          viewBox="0 0 300 300"
+        >
+          <circle cx="150" cy="150" r="140" fill="none" stroke="var(--accent)" stroke-width="3" />
+          <circle cx="150" cy="150" r="50" fill="var(--accent)" />
+        </svg>
+        <div class="pad" style="justify-content: center">
+          <p class="kicker" style="color: var(--accent)">Næste skridt</p>
+          <h1 style="margin-top: 14px; max-width: 760px">Første PO/PM-daily holdes i næste uge</h1>
+          <p class="lead" style="color: rgba(255, 255, 255, 0.72); margin-top: 18px">
+            Alle sedler fra workshoppen ligger ordret i bilaget.
+          </p>
+        </div>
+        <div class="foot"><span>Kvartalsretro · Marts 2025</span><span>11</span></div>
+      </section>
+    </main>
+    <script>
+      for (const el of document.querySelectorAll("[data-i]")) {
+        const d = (window.ICONS || {})[el.dataset.i];
+        if (d) el.innerHTML = '<svg viewBox="0 0 24 24">' + d + "</svg>";
+      }
+      const params = new URLSearchParams(location.search);
+      const set = (t) => {
+        document.body.dataset.theme = t;
+        for (const b of document.querySelectorAll(".bar button"))
+          b.setAttribute("aria-pressed", String(b.dataset.t === t));
+      };
+      if (params.get("theme")) set(params.get("theme"));
+      for (const b of document.querySelectorAll(".bar button")) b.onclick = () => set(b.dataset.t);
+      const fit = () => {
+        const z = Math.min(1, (innerWidth - 32) / 1280);
+        for (const s of document.querySelectorAll(".slide")) s.style.zoom = z;
+      };
+      addEventListener("resize", fit);
+      fit();
+    </script>
+  </body>
+</html>
